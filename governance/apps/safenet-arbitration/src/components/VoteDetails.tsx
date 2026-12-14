@@ -5,7 +5,8 @@ import { useSentinelLabels } from "@/hooks/useSentinelLabels"
 import { ExternalLink } from "@/components/ExternalLink"
 import { AddressValue } from "@/components/HexValue"
 import type { ArbitrationRequest } from "@/lib/arbitrationRequests"
-import { charterReasonLink } from "@/lib/links"
+import { charterRuleLink } from "@/lib/links"
+import { parseVoteReason } from "@/lib/requestVotes"
 
 // The votes sentinels revealed on an arbitration request, with the reason each gave (for a denial, the rule the
 // transaction violates).
@@ -58,7 +59,7 @@ export function VoteDetails({
                   {vote.approved ? "Secure" : "Insecure"}
                 </td>
                 <td className="py-1 break-all">
-                  <VoteReason reason={vote.reason} />
+                  <VoteReason approved={vote.approved} reason={vote.reason} />
                 </td>
               </tr>
             ))}
@@ -69,15 +70,25 @@ export function VoteDetails({
   )
 }
 
-// A vote reason, linking to the Charter rule it cites.
-function VoteReason({ reason }: { reason: string }) {
-  const link = charterReasonLink(reason)
-  if (!link) {
-    return reason || <span className="text-muted-foreground">No reason given</span>
+// A vote reason: the Charter rule it cites, linked, and the sentinel's context as plain text. The context is
+// untrusted third-party text, so it is never rendered as HTML or Markdown and URLs in it are not linked.
+function VoteReason({ approved, reason }: { approved: boolean; reason: string }) {
+  const { rule, context } = parseVoteReason(approved, reason)
+  if (rule === undefined && context === undefined) {
+    return <span className="text-muted-foreground">No reason given</span>
   }
+  const link = rule === undefined ? undefined : charterRuleLink(rule)
   return (
-    <ExternalLink href={link.url} title={link.title}>
-      {reason}
-    </ExternalLink>
+    <>
+      {rule !== undefined &&
+        (link ? (
+          <ExternalLink href={link.url} title={link.title}>
+            {rule}
+          </ExternalLink>
+        ) : (
+          rule
+        ))}
+      {context !== undefined && <p className="whitespace-pre-wrap">{context}</p>}
+    </>
   )
 }

@@ -85,16 +85,16 @@ const CHARTER_RULES: Record<string, { title: string; anchor: string }> = {
 
 export type CharterLink = { url: string; title: string }
 
-// Where a sentinel's vote reason points in the Charter: the cited rule, or the Charter as a whole for a reason that
-// is not a known rule identifier (the protocol accepts arbitrary strings). An empty reason has no link.
-export function charterReasonLink(reason: string): CharterLink | undefined {
-  const id = reason.trim().toUpperCase()
+// Where the rule a sentinel cites (see `parseVoteReason`) points in the Charter: the rule's section, or the Charter as
+// a whole for a rule that is not a known identifier (the protocol accepts arbitrary strings). An empty rule has no link.
+export function charterRuleLink(rule: string): CharterLink | undefined {
+  const id = rule.trim().toUpperCase()
   if (id === "") {
     return undefined
   }
-  const rule = CHARTER_RULES[id]
-  if (!rule) {
+  const section = CHARTER_RULES[id]
+  if (!section) {
     return { url: CHARTER_URL, title: "Safenet Arbitration Charter" }
   }
-  return { url: `${CHARTER_URL}#${rule.anchor}`, title: `${id} — ${rule.title}` }
+  return { url: `${CHARTER_URL}#${section.anchor}`, title: `${id} — ${section.title}` }
 }
