@@ -42,6 +42,8 @@ Broadcast:
 just contracts-deploy-reality-veto --rpc-url $RPC_URL --broadcast --sender SENDER_ADDRESS --account gnosis-account
 ```
 
+The module is deployed with `CREATE2` through the [EIP-7997](https://eips.ethereum.org/EIPS/eip-7997) deterministic deployment factory at `0x4e59b44847b379578588920cA78FbF26c0B4956C`, and the script reverts unless the code at that address is the runtime code EIP-7997 requires. It does not deploy the factory itself: its keyless deployment transaction is signed with secp256k1, so only deploy to networks where the factory is a predeploy or already exists. The Safe singleton factory is no longer supported, since it is deployed to each network with a secp256k1-signed transaction; the same configuration therefore deploys the module to a different address than it did with the Safe singleton factory.
+
 The deployed address is in the script output (`RealityVetoModule deployed at: 0x...`). Record it alongside the other deployment addresses and verify the contract on Gnosisscan. The module does nothing at all until the Safe enables it.
 
 ### Enabling the module
