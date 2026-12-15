@@ -5,10 +5,8 @@ pragma solidity ^0.8.30;
  * @title Deterministic Contract Deployments
  * @notice Library for performing deterministic CREATE2 contract deployments with CREATE2 factory contracts.
  * @dev Vendored from Safenet's own deploy-script utility, kept identical so deployments made from either repo
- *      land at the same addresses for the same salt and init code. Based on
- *      https://github.com/safe-research/safenet/blob/1d8980120859372a8a772ddde708f3b6ea976612/contracts/script/util/DeterministicDeployment.sol
- *      with Safenet's switch to the EIP-7997 deterministic deployment factory mirrored (pending upstream commit).
- *      TODO: pin the upstream Safenet commit that switches to the EIP-7997 factory once it is available.
+ *      land at the same addresses for the same salt and init code:
+ *      https://github.com/safe-research/safenet/blob/86bdae968e662d84f2e1d7fba2546b389c3d53b8/contracts/script/util/DeterministicDeployment.sol
  */
 library DeterministicDeployment {
     type Factory is address;
