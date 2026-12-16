@@ -300,6 +300,51 @@ describe("ArbitrationRequestList", () => {
       expect(rowOf(OTHER)).toContain("Secure")
     })
 
+    it("shows a denial's rule linked to the Charter and its context as plain text", async () => {
+      const id = requestId(1)
+      const context = "Flagged <b>by</b> https://example.com\nsecond line"
+      const { sdk } = mockOracleSdk(
+        [
+          disputeLog("DisputeTriggered", id),
+          revealedLog(id, SENTINEL, false, `R-4.6\n${context}`),
+          revealedLog(id, OTHER, true, "Matches precedent\nline two"),
+        ],
+        { [id]: { state: RequestState.FROZEN } },
+      )
+      renderWithQueryClient(<ArbitrationRequestList sdk={sdk} config={CONFIG} />)
+      fireEvent.click(await screen.findByTitle(id))
+      const votes = within(await screen.findByRole("region", { name: "Sentinel votes" }))
+
+      const rule = votes.getByRole("link", { name: "R-4.6" })
+      expect(rule.getAttribute("href")).toContain("#r-46--")
+      const denial = votes.getByText(SENTINEL).closest("tr")!
+      expect(denial.textContent).toContain(context)
+      expect(denial.querySelector("p")?.className).toContain("whitespace-pre-wrap")
+      expect(denial.querySelector("b")).toBeNull()
+      expect(votes.queryByRole("link", { name: /example\.com/ })).toBeNull()
+      const approval = votes.getByText(OTHER).closest("tr")!
+      expect(approval.textContent).toContain("Matches precedent\nline two")
+      expect(votes.getByText(/Matches precedent/).closest("a")).toBeNull()
+    })
+
+    it("shows legacy free text and empty reasons as before", async () => {
+      const id = requestId(1)
+      const { sdk } = mockOracleSdk(
+        [
+          disputeLog("DisputeTriggered", id),
+          revealedLog(id, SENTINEL, false, "looks like phishing"),
+          revealedLog(id, OTHER, true),
+        ],
+        { [id]: { state: RequestState.FROZEN } },
+      )
+      renderWithQueryClient(<ArbitrationRequestList sdk={sdk} config={CONFIG} />)
+      fireEvent.click(await screen.findByTitle(id))
+      const votes = within(await screen.findByRole("region", { name: "Sentinel votes" }))
+
+      expect(votes.getByRole("link", { name: "looks like phishing" })).toBeDefined()
+      expect(votes.getByText(OTHER).closest("tr")!.textContent).toContain("No reason given")
+    })
+
     it("names sentinels from the sentinel list", async () => {
       const votes = await renderVotes()
 
